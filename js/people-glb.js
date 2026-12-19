@@ -4,6 +4,7 @@
    - hs: 머리 크기 배율 (목 위를 통째로 키움)
    - nk: 목을 줄이는 비율 (0~1, 머리를 그만큼 내림)
    - grow: 이름별로 조각을 살짝 키움 (꼬마 모자가 머리카락을 덮도록)
+   - fixArms: 팔을 흔들지 않음 (곰돌이처럼 팔이 판초 안에 있으면 흔들 때 밖으로 삐져나와서)
    - s: 전체 크기 배율 (꼬마들은 카운터에 가려지지 않게 조금 키움)
    모델이 아직 안 불러와졌거나 없으면 people.js의 코드로 만든 캐릭터가 대신 나와요.
    걷기용으로 다리(Leg/Shoe/Boot...)와 팔(Sleeve/Cuff/Hand...)을 이름으로 찾아 관절을 만들어요. */
@@ -12,7 +13,7 @@ var GLB_CFG={
   kid:    {hs:1.08, nk:0, s:1.28, grow:{Hat:1.03}},
   grandma:{hs:1.08, nk:.35},
   earmuff:{hs:1.1,  nk:.4},
-  bear:   {hs:1.1,  nk:0, s:1.32},
+  bear:   {hs:1.1,  nk:0, s:1.32, fixArms:true},
   beret:  {hs:1.06, nk:.3},
   oldman: {hs:1.12, nk:.45}
 };
@@ -57,7 +58,7 @@ function buildGlbPerson(key){
     var top=parts.filter(function(o){ return /^(Leg|Sleeve|Tights)/.test(o.name); }); var b=glbBox(top.length?top:parts);
     var x=isArm ? side*Math.min(Math.abs(b.min.x),Math.abs(b.max.x)) : (b.min.x+b.max.x)/2;
     p.position.set(x,b.max.y,(b.min.z+b.max.z)/2); (isArm?body:g).add(p); p.updateMatrixWorld(true);
-    parts.forEach(function(o){ p.attach(o); });
+    if(!(isArm && cf.fixArms)) parts.forEach(function(o){ p.attach(o); });
     return p;
   }
   var legL=limb(LEG_RE,-1,false), legR=limb(LEG_RE,1,false), armL=limb(ARM_RE,-1,true), armR=limb(ARM_RE,1,true);
