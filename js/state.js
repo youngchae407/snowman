@@ -32,6 +32,16 @@ function updateCamera(){
     cam.target.y + base*Math.cos(cam.pol),
     cam.target.z + base*Math.sin(cam.pol)*Math.cos(cam.az));
   camera.lookAt(cam.target);
+  updateSky();
+}
+/* 하늘 그라데이션을 지평선(땅 끝) 위치에 맞춰 붙인다: 시점을 올려도 노을 아래쪽의 푸른 기가 보이게 */
+var _hz=-1, _skyV=new THREE.Vector3();
+function updateSky(){
+  camera.updateMatrixWorld();
+  camera.getWorldDirection(_skyV); _skyV.y=0; if(_skyV.lengthSq()<1e-6) return; _skyV.normalize();
+  _skyV.set(camera.position.x+_skyV.x*34, 0, camera.position.z+_skyV.z*34).project(camera);
+  var h=window.innerHeight, hz=Math.max(h*.08,Math.min(h,(1-_skyV.y)/2*h));
+  if(Math.abs(hz-_hz)>.5){ _hz=hz; document.body.style.setProperty('--hz',hz.toFixed(1)+'px'); }
 }
 function resize(){
   var w=window.innerWidth, h=window.innerHeight;

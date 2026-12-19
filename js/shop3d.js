@@ -5,7 +5,7 @@ function box(w,h,d,x,y,z,col,rough){ var m=new THREE.Mesh(new THREE.BoxGeometry(
 var DOOR_X=5.2, CZ=2.9;
 function skyTex(){
   var c=document.createElement('canvas'); c.width=4; c.height=128; var g=c.getContext('2d'), gr=g.createLinearGradient(0,0,0,128);
-  gr.addColorStop(0,'#f0679a'); gr.addColorStop(.42,'#ff8e5e'); gr.addColorStop(.78,'#ffb864'); gr.addColorStop(1,'#ffe0a0');
+  gr.addColorStop(0,'#ffad82'); gr.addColorStop(.35,'#ffbf9f'); gr.addColorStop(.7,'#f2b0dc'); gr.addColorStop(1,'#c4c6ff');
   g.fillStyle=gr; g.fillRect(0,0,4,128);
   var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t;
 }
@@ -132,7 +132,7 @@ function onArrive(){
   $('bBegin').onclick=function(){ clearInterval(enterShop.t); $('shStory').textContent=txt; fadeThen(function(){ leaveShop(); }); };
 }
 function fadeThen(fn){ var f=$('fade'); f.style.opacity=1; setTimeout(function(){ fn(); requestAnimationFrame(function(){ f.style.opacity=0; }); },470); }
-function inShop(on){ shopGroup.visible=on; flakes.visible=!on; scene.fog.near=on?80:38; scene.fog.far=on?200:90; renderer.toneMapping=on?THREE.LinearToneMapping:THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=on?.74:.92; sun.intensity=on?.45:1.35; hemi.intensity=on?.5:.72; rimLight.intensity=on?.2:.55; }
+function inShop(on){ shopGroup.visible=on; flakes.visible=!on; scene.fog.near=on?80:38; scene.fog.far=on?200:90; canvas.style.filter='saturate('+(on?SHOP_SAT:SCENE_SAT)+')'; renderer.toneMapping=on?THREE.LinearToneMapping:THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=on?.74:.92; sun.intensity=on?.45:1.35; hemi.intensity=on?.5:.72; rimLight.intensity=on?.2:.55; }
 function enterShop(c){
   buildShop(); inShop(true); setSelected(null); state.arrived=false;
   cam.az=0; cam.pol=1.294; cam.rad=6.6; cam.target.set(SX,2.6,.5); updateCamera();

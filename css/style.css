@@ -4,7 +4,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);
-  background:linear-gradient(180deg,#ffb48a 0%,#ffc3a4 26%,#f4b3da 55%,#b4d0ff 100%);}
+  background:linear-gradient(180deg,#ffad82 0,#ffbf9f calc(var(--hz,62vh)*.35),#f2b0dc calc(var(--hz,62vh)*.7),#c4c6ff var(--hz,62vh),#c4c6ff 100%);}
 body{word-break:keep-all;overflow-wrap:break-word}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 

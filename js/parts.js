@@ -7,6 +7,7 @@
 ---------------------------------------------------------------- */
 
 var PI = Math.PI, TAU = PI * 2;
+var SHOP_SAT = 1.06;    /* 가게 안 채도 */
 var SCENE_SAT = 1.25;   /* 3D 배경·캐릭터 채도 (1 = 원래대로). UI에는 적용 안 됨 */
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 
