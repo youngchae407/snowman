@@ -7,12 +7,12 @@ function partGeo(type){
   if(geoCache[type]) return geoCache[type];
   var def=PARTS[type];
   var sh=new THREE.Shape(def.outline().map(function(p){ return new THREE.Vector2(p[0],p[1]); }));
-  var g=new THREE.ExtrudeGeometry(sh,{depth:def.thick,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2,curveSegments:1});
+  var g=new THREE.ExtrudeGeometry(sh,{depth:def.thick*1.3,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelSegments:2,curveSegments:2});
   geoCache[type]=g; return g;
 }
 function makePart(type, ghost){
   var def=PARTS[type], grp=new THREE.Group();
-  var mat=new THREE.MeshStandardMaterial({color:def.color,roughness:.95,metalness:0});
+  var pc=new THREE.Color(def.color), mat=new THREE.MeshStandardMaterial({color:pc,emissive:pc.clone().multiplyScalar(.12),roughness:.85,metalness:0,flatShading:true});
   var pm=pinMat;
   if(ghost){ mat.transparent=true; mat.opacity=.7; pm=pinMat.clone(); pm.transparent=true; pm.opacity=.7; }
   var body=new THREE.Mesh(partGeo(type),mat); body.castShadow=!ghost; grp.add(body);

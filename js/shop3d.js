@@ -94,7 +94,7 @@ function buildShop(){
   // 조명: 전구와 갓
   [-4.5,0,4.5].forEach(function(x){ box(.04,1.4,.04,x,7.4,-1.2,0x5a4a44); latheShape([[.12,0],[.5,-.5],[.54,-.55],[.001,.01]].map(function(p){ return [p[0],p[1]]; }),0xe0485a,x,6.7,-1.2,14); ico(.2,x,6.55,-1.2,0xfff0c8,1).material=new THREE.MeshBasicMaterial({color:0xfff0c8}); });
   var lamp=new THREE.PointLight(0xffc89a,1.1,26,1.6); lamp.position.set(0,6.2,0); shopGroup.add(lamp);
-  var front=new THREE.PointLight(0xffe4cf,.6,22,1.4); front.position.set(.5,4.6,5.2); shopGroup.add(front);
+  var front=new THREE.PointLight(0xffe4cf,.95,22,1.4); front.position.set(.5,4.6,5.2); shopGroup.add(front);
   var lamp2=new THREE.PointLight(0xffb98a,.9,18,1.6); lamp2.position.set(-3.6,4.4,-3); shopGroup.add(lamp2);
 }
 function spawnPerson(c){

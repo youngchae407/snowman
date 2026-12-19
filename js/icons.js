@@ -6,8 +6,8 @@
    - 손님 얼굴(avatarSvg)과 표정 배지(moodBadge)도 여기서 그려요.
      assets/<key>_<mood>.png 가 있으면 그 이미지가 우선돼요.
 ---------------------------------------------------------------- */
-var INK='#4a4660', LINE='rgba(74,70,96,.38)';
-function _s(fill,stroke,sw){ return 'fill="'+fill+'" stroke="'+(stroke||LINE)+'" stroke-width="'+(sw||1.6)+'" stroke-linejoin="round" stroke-linecap="round"'; }
+var INK='#4a4660', LINE='rgba(74,70,96,.24)';
+function _s(fill,stroke,sw){ return 'fill="'+fill+'" stroke="'+(stroke||LINE)+'" stroke-width="'+(sw||1.3)+'" stroke-linejoin="round" stroke-linecap="round"'; }
 function _l(stroke,sw){ return 'fill="none" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round" stroke-linecap="round"'; }
 function _starPts(cx,cy,R,r){ var a=[],i; for(i=0;i<10;i++){ var t=-PI/2+i*PI/5, rr=i%2?r:R; a.push((cx+Math.cos(t)*rr).toFixed(2)+','+(cy+Math.sin(t)*rr).toFixed(2)); } return a.join(' '); }
 function _face(bg,eyes,mouth){ return '<circle cx="16" cy="16" r="14" '+_s(bg)+'/>'+eyes+mouth; }
@@ -69,50 +69,47 @@ function ic(name,cls){ return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="
 function starsHtml(n,total){ var s='',i; total=total||3; for(i=0;i<total;i++) s+=ic(i<n?'star':'starOff','st'); return '<span role="img" aria-label="별 '+n+'개">'+s+'</span>'; }
 function moodBadge(mood){ return ic('mood_'+(ICON_DEFS['mood_'+mood]?mood:'neutral')); }
 
-/* ---------- 손님 얼굴 (assets 이미지가 없을 때 대신 보여요) ---------- */
+/* ---------- 손님 얼굴 (새 캐릭터 시트 스타일: 달걀형 얼굴 + 목 + 면 음영, 눈·코만) ---------- */
+var _avId=0;
+function _fc(c,a){ return '<path d="'+c+'" fill="'+a+'"/>'; }
+/* 면 음영: 왼쪽 위는 밝게, 오른쪽 아래는 어둡게 (클립 안에서만) */
+function _shade(id,d,w){ return '<clipPath id="'+id+'"><path d="'+d+'"/></clipPath><g clip-path="url(#'+id+')"><path d="M0 0H62L0 62z" fill="#fff" opacity="'+(w||.2)+'"/><path d="M100 100V52L48 100z" fill="#2a1f4a" opacity=".13"/></g>'; }
+function _sh(fill,d,w){ var id='av'+(_avId++); return '<path d="'+d+'" fill="'+fill+'" stroke="rgba(40,30,60,.16)" stroke-width="1.2" stroke-linejoin="round"/>'+_shade(id,d,w); }
 function _eyes(mood){
-  if(mood==='happy') return '<path d="M34.6 49q4.6-6 9.2 0M56.2 49q4.6-6 9.2 0" '+_l(INK,3.2)+'/>';
-  var d='<circle cx="39.2" cy="49.5" r="3.3" fill="#2b2b36"/><circle cx="60.8" cy="49.5" r="3.3" fill="#2b2b36"/>';
-  if(mood==='upset') d+='<path d="M32.5 45.5l11.5-4.2M67.5 45.5l-11.5-4.2" '+_l(INK,2.6)+'/>';
+  if(mood==='happy') return '<path d="M34.6 50q4.2-5.5 8.4 0M57 50q4.2-5.5 8.4 0" '+_l('#2b2733',3)+'/>';
+  var d='<ellipse cx="39" cy="50" rx="3.1" ry="4" fill="#2b2733"/><ellipse cx="61" cy="50" rx="3.1" ry="4" fill="#2b2733"/>';
+  if(mood==='upset') d='<ellipse cx="39" cy="51.5" rx="3.1" ry="3.8" fill="#2b2733"/><ellipse cx="61" cy="51.5" rx="3.1" ry="3.8" fill="#2b2733"/><path d="M32 45l11-3.6M68 45l-11-3.6" '+_l('#2b2733',2.6)+'/>';
   return d;
 }
-function _mouth(mood,dy){
-  var d= mood==='happy' ? 'M40.5 60q9.5 11 19 0' : (mood==='upset' ? 'M41.5 67q8.5-8.5 17 0' : 'M43.5 63.5q6.5 3.2 13 0');
-  return '<path d="'+d+'" '+_l(INK,3.2)+' transform="translate(0 '+(dy||0)+')"/>';
-}
+var HEAD_D='M50 20c15 0 24 12 24 27 0 17-9 30-24 30S26 64 26 47c0-15 9-27 24-27z';
 var AVATARS={
-  kid:{ skin:'#ffd9bf', body:'#e5484d',
-    bodyX:'<ellipse cx="50" cy="80" rx="21" ry="7.5" '+_s('#ff7a7e')+'/><path d="M16 93h68" '+_l('rgba(0,0,0,.12)',1.6)+'/>',
-    front:'<path d="M22.5 48c-2.5-24 10-33 27.5-33s30 9 27.5 33c-3-9-9-15-27.5-15S25.5 39 22.5 48z" '+_s('#3a2f3d')+'/>' },
-  grandma:{ skin:'#ffe0c8', body:'#c9a8ee',
-    back:'<circle cx="50" cy="14.5" r="11" '+_s('#cfc2e6')+'/><ellipse cx="50" cy="50" rx="32" ry="31" '+_s('#cfc2e6')+'/>',
-    bodyX:'<path d="M37 78l13 11 13-11z" '+_s('#fff')+'/>',
-    glasses:'<circle cx="39.2" cy="49.5" r="9.5" fill="rgba(255,255,255,.35)" stroke="#8a6a56" stroke-width="2.2"/><circle cx="60.8" cy="49.5" r="9.5" fill="rgba(255,255,255,.35)" stroke="#8a6a56" stroke-width="2.2"/><path d="M48.7 49.5h2.6" '+_l('#8a6a56',2.2)+'/>',
-    front:'<path d="M23.5 46c0-18 12-27 26.5-27s26.5 9 26.5 27c-6-10-14-13-26.5-13s-20.5 3-26.5 13z" '+_s('#cfc2e6')+'/>' },
-  earmuff:{ skin:'#ffd9bf', body:'#7ab8ff',
-    front:'<path d="M22.5 48c-2-24 10-32 27.5-32s29.5 8 27.5 32c-4-8-9-14-27.5-14S26.5 40 22.5 48z" '+_s('#4a3a3a')+'/>'+
-          '<path d="M19.5 50C17 14 83 14 80.5 50" '+_l('#ff8fb0',5)+'/>'+
-          '<circle cx="19" cy="55" r="9.5" '+_s('#ff8fb0')+'/><circle cx="81" cy="55" r="9.5" '+_s('#ff8fb0')+'/>' },
-  bear:{ skin:'#ffd9bf', body:'#ffd37a',
-    back:'<circle cx="27" cy="24" r="10.5" '+_s('#9a6b4f')+'/><circle cx="27" cy="24" r="5" fill="#e7b99a"/><circle cx="73" cy="24" r="10.5" '+_s('#9a6b4f')+'/><circle cx="73" cy="24" r="5" fill="#e7b99a"/>',
-    front:'<path d="M21.5 50c-2-25 11-34 28.5-34s30.5 9 28.5 34c-5-8-14-12-28.5-12s-23.5 4-28.5 12z" '+_s('#9a6b4f')+'/>' },
-  beret:{ skin:'#ffe0c8', body:'#d8a0b6',
-    back:'<path d="M20.5 50c-5 20 0 40 7.5 46h44c7.5-6 12.5-26 7.5-46z" '+_s('#7a4b3a')+'/>',
-    front:'<path d="M24 46c3-10 10-14 22-15-8 3-14 8-17 16z" '+_s('#7a4b3a')+'/>'+
-          '<circle cx="64.5" cy="15.5" r="3.6" '+_s('#a63e56')+'/>'+
-          '<ellipse cx="47" cy="28" rx="29.5" ry="12.5" '+_s('#c8506b')+' transform="rotate(-9 47 28)"/>' },
-  oldman:{ skin:'#f2cfb5', body:'#8a6a56', mouthDy:6,
-    back:'<circle cx="21.5" cy="43" r="8.5" '+_s('#dcdce6')+'/><circle cx="78.5" cy="43" r="8.5" '+_s('#dcdce6')+'/>',
-    bodyX:'<path d="M37 78l13 10 13-10z" '+_s('#f4eee6')+'/>',
-    brow:'<path d="M31 40.5q6-4.5 14-1M69 40.5q-6-4.5-14-1" '+_l('#dcdce6',4.6)+'/>',
-    must:'<path d="M32.5 62c6.5-6.5 12.5-5.5 17.5-1 5-4.5 11-5.5 17.5 1-3.5 9.5-13.5 7-17.5 3-4 4-14 6.5-17.5-3z" '+_s('#e8e8f0')+'/>' }
+  kid:{ skin:'#ffc19a', body:'#ee4f5a', trim:'#f8eae2',
+    bodyX:'', back:'',
+    front:_fc('M26 44c-1-17 9-30 24-30s25 13 24 30c-6-7-13-10-24-10S32 37 26 44z','#ee4f5a')+'<rect x="22" y="36" width="56" height="9" rx="4.5" fill="#f8eae2"/><circle cx="50" cy="12" r="7" fill="#f2efef"/><path d="M26 47c-3 4-2 9 1 11 0-4 0-8-1-11zM74 47c3 4 2 9-1 11 0-4 0-8 1-11z" fill="#754637"/>' },
+  grandma:{ skin:'#f3a98d', body:'#a98ae0', trim:'#ffe9df',
+    back:'<circle cx="50" cy="12" r="9" fill="#bab2dc"/>',
+    front:'<path d="M25 52c-3-20 8-34 25-34s28 14 25 34c-2-12-6-19-13-24-5 5-9 7-12 7s-7-2-12-7c-7 5-11 12-13 24z" fill="#bab2dc"/><circle cx="26" cy="62" r="5.5" fill="#bab2dc"/><circle cx="74" cy="62" r="5.5" fill="#bab2dc"/>' },
+  earmuff:{ skin:'#d9a67f', body:'#3d57a0', trim:'#faefd8',
+    front:'<path d="M27 46c-2-18 7-27 23-27s25 9 23 27c-5-8-12-11-23-11S32 38 27 46z" fill="#2f2c3a"/><path d="M24 52C21 12 79 12 76 52" '+_l('#2a2630',2.4)+'/><rect x="15" y="44" width="11" height="22" rx="5.5" fill="#ff9a45"/><rect x="74" y="44" width="11" height="22" rx="5.5" fill="#ff9a45"/>', noEars:true },
+  bear:{ skin:'#ffc49c', body:'#c27f48', trim:'#fff0d5',
+    back:'<circle cx="28" cy="24" r="10" fill="#a8683a"/><circle cx="28" cy="25" r="5" fill="#fff0d5"/><circle cx="72" cy="24" r="10" fill="#a8683a"/><circle cx="72" cy="25" r="5" fill="#fff0d5"/><path d="M19 60c-3-24 8-42 31-42s34 18 31 42z" fill="#a8683a"/>',
+    front:'<path d="M31 42c4-6 12-8 19-8s15 2 19 8c-5-2-12-3-19-3s-14 1-19 3z" fill="#67402e"/>' },
+  beret:{ skin:'#bf8560', body:'#5c92e0', trim:'#ffffff',
+    back:'<path d="M23 50c-3 18 0 36 5 44h44c5-8 8-26 5-44z" fill="#2b2733"/>',
+    front:'<path d="M27 40c3-9 12-12 23-12s20 3 23 12c-8-3-15-4-23-4s-15 1-23 4z" fill="#2b2733"/><ellipse cx="53" cy="23" rx="26" ry="9.5" fill="#e0486a" transform="rotate(-9 53 23)"/><circle cx="68" cy="15" r="3" fill="#e0486a"/>' },
+  oldman:{ skin:'#c99872', body:'#8a6a4a', trim:'#ffffff', mouthDy:0,
+    back:'<circle cx="24" cy="38" r="7" fill="#f6f2ee" stroke="rgba(40,30,60,.16)" stroke-width="1.2"/><circle cx="22" cy="49" r="6" fill="#f6f2ee" stroke="rgba(40,30,60,.16)" stroke-width="1.2"/><circle cx="76" cy="38" r="7" fill="#f6f2ee" stroke="rgba(40,30,60,.16)" stroke-width="1.2"/><circle cx="78" cy="49" r="6" fill="#f6f2ee" stroke="rgba(40,30,60,.16)" stroke-width="1.2"/>',
+    bodyX:'<path d="M42 78l8 6 8-6-8-3z" fill="#d64346"/>',
+    must:'<path d="M30 63c6-7 13-6 20-1 7-5 14-6 20 1-3 9-14 8-20 3-6 5-17 6-20-3z" fill="#f6f2ee" stroke="rgba(40,30,60,.14)" stroke-width="1"/>', hair0:true }
 };
 function avatarSvg(key,mood){
-  var A=AVATARS[key]||AVATARS.kid, m=mood||'neutral';
+  var A=AVATARS[key]||AVATARS.kid, m=mood||'neutral', ears=A.noEars?'':'<ellipse cx="25.5" cy="52" rx="4.5" ry="6.5" fill="'+A.skin+'"/><ellipse cx="74.5" cy="52" rx="4.5" ry="6.5" fill="'+A.skin+'"/>';
+  var body='M14 100c1-14 13-21 36-21s35 7 36 21z';
   return '<svg viewBox="0 0 100 100" role="img" aria-label="'+key+'">'+(A.back||'')+
-    '<path d="M12 100c1-15 14-23 38-23s37 8 38 23z" '+_s(A.body)+'/>'+(A.bodyX||'')+
-    '<circle cx="22.5" cy="53" r="5.5" '+_s(A.skin)+'/><circle cx="77.5" cy="53" r="5.5" '+_s(A.skin)+'/>'+
-    '<circle cx="50" cy="50" r="28" '+_s(A.skin)+'/>'+
-    '<circle cx="31.5" cy="58" r="5" fill="#ff8fa6" opacity=".45"/><circle cx="68.5" cy="58" r="5" fill="#ff8fa6" opacity=".45"/>'+
-    _eyes(m)+(A.glasses||'')+(A.brow||'')+_mouth(m,A.mouthDy)+(A.must||'')+(A.front||'')+'</svg>';
+    _sh(A.body,body,.2)+(A.bodyX||'')+
+    '<path d="M43 70h14v12H43z" fill="'+A.skin+'"/>'+
+    ears+_sh(A.skin,HEAD_D,.22)+
+    '<ellipse cx="50" cy="58" rx="3.6" ry="3" fill="rgba(80,40,30,.28)"/>'+
+    '<circle cx="32" cy="59" r="4.5" fill="#ff8fa6" opacity=".3"/><circle cx="68" cy="59" r="4.5" fill="#ff8fa6" opacity=".3"/>'+
+    _eyes(m)+(A.must||'')+(A.front||'')+'</svg>';
 }
