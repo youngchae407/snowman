@@ -13,9 +13,28 @@ function refreshTools(){
 function rotateSelected(d){
   if(!selected) return;
   selected.step=((selected.step+d)%8+8)%8;
-  applyPose(selected.grp,selected.point.clone().addScaledVector(selected.normal,.02),selected.normal,selected.step);
-  selected.grp.scale.setScalar(1.06);
+  repose(selected);
 }
+function repose(p){
+  var keep=p.grp.scale.x;
+  applyPose(p.grp,p.point.clone().addScaledVector(p.normal,.02),p.normal,p.step,p.rx||0,p.ry||0);
+  p.grp.scale.setScalar(keep);
+}
+function wrap180(v){ return ((v+180)%360+360)%360-180; }
+function tiltSelected(axis,deg){
+  var p=selected; if(!p) return;
+  if(axis==='x') p.rx=wrap180((p.rx||0)+deg); else p.ry=wrap180((p.ry||0)+deg);
+  repose(p); syncPose();
+}
+/* 세우기: 파츠의 위쪽(y)이 하늘을 향하도록 X축 기울기를 자동 계산 */
+function standSelected(){
+  var p=selected; if(!p) return;
+  var bq=baseQuat(p.normal);
+  var yb=new THREE.Vector3(0,1,0).applyQuaternion(bq), zb=new THREE.Vector3(0,0,1).applyQuaternion(bq);
+  var th=Math.atan2(zb.y,yb.y)*180/PI; if(snapOn) th=Math.round(th/45)*45;
+  p.step=0; p.ry=0; p.rx=th; repose(p); syncPose();
+}
+function resetTilt(){ var p=selected; if(!p) return; p.rx=0; p.ry=0; repose(p); syncPose(); }
 function removeSelected(){
   if(!selected) return;
   var p=selected; snowman.remove(p.grp); placed.splice(placed.indexOf(p),1);
@@ -48,7 +67,8 @@ var rotKnob=document.getElementById('rotKnob');
 rotKnob.addEventListener('pointerdown',function(e){ if(!selected) return; e.preventDefault(); e.stopPropagation(); ptr={kind:'rot'}; });
 function sc(v){ var q=v.clone().project(camera); return {x:(q.x+1)/2*window.innerWidth, y:(1-q.y)/2*window.innerHeight}; }
 function partAxisAngle(p){
-  var a=sc(p.grp.position), d=new THREE.Vector3(1,0,0).applyQuaternion(p.grp.quaternion).multiplyScalar(.5), b=sc(p.grp.position.clone().add(d));
+  var rq=baseQuat(p.normal).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),p.step*PI/4));
+  var a=sc(p.grp.position), d=new THREE.Vector3(1,0,0).applyQuaternion(rq).multiplyScalar(.5), b=sc(p.grp.position.clone().add(d));
   return {c:a, ang:Math.atan2(b.y-a.y,b.x-a.x)};
 }
 function rotDrag(e){
@@ -58,11 +78,13 @@ function rotDrag(e){
   var facing = p.normal.dot(camera.position.clone().sub(p.point))>0 ? 1 : -1;
   var ns=p.step-facing*delta/(PI/4); if(snapOn) ns=Math.round(ns); ns=((ns%8)+8)%8;
   if(Math.abs(ns-p.step)<1e-3) return;
-  var keep=p.grp.scale.x; p.step=ns;
-  applyPose(p.grp,p.point.clone().addScaledVector(p.normal,.02),p.normal,p.step); p.grp.scale.setScalar(keep); lastStep=p.step;
+  p.step=ns; repose(p); lastStep=p.step;
 }
 var ringEl=document.getElementById('rotRing');
 function updateRing(){
+  var box=document.getElementById('poseBox');
+  var showBox=!!selected && decorating() && !(ptr&&ptr.kind==='new');
+  box.style.display=showBox?'block':'none'; if(showBox) syncPose();
   if(!selected || !decorating() || (ptr&&ptr.kind==='new')){ ringEl.style.display='none'; return; }
   var pa=partAxisAngle(selected);
   ringEl.style.display='block'; ringEl.style.left=pa.c.x+'px'; ringEl.style.top=pa.c.y+'px';
@@ -115,7 +137,7 @@ window.addEventListener('pointermove',function(e){
   } else if(ptr.kind==='move'){
     if(!ptr.moved && Math.hypot(e.clientX-ptr.sx,e.clientY-ptr.sy)<5) return;
     ptr.moved=true;
-    var h2=hitBody(e); if(h2){ var p=ptr.part; p.point=h2.point; p.normal=h2.normal; p.which=h2.which; applyPose(p.grp,h2.point,h2.normal,p.step); p.grp.scale.setScalar(1.06); }
+    var h2=hitBody(e); if(h2){ var p=ptr.part; p.point=h2.point; p.normal=h2.normal; p.which=h2.which; applyPose(p.grp,h2.point,h2.normal,p.step,p.rx||0,p.ry||0); p.grp.scale.setScalar(1.06); }
   }
 });
 function endPointer(e){
@@ -148,6 +170,11 @@ window.addEventListener('keydown',function(e){
   if(!decorating()) return;
   if(e.key==='q'||e.key==='Q'){ if(ptr&&ptr.kind==='new'){ ptr.step=(ptr.step+stepUnit())%8; if(ptr.hit) applyPose(ptr.ghost,ptr.hit.point,ptr.hit.normal,ptr.step);} else rotateSelected(stepUnit()); }
   if(e.key==='e'||e.key==='E'){ if(ptr&&ptr.kind==='new'){ ptr.step=(ptr.step+8-stepUnit())%8; if(ptr.hit) applyPose(ptr.ghost,ptr.hit.point,ptr.hit.normal,ptr.step);} else rotateSelected(-stepUnit()); }
+  if(!(ptr&&ptr.kind==='new')){
+    var td=snapOn?45:15, k=e.key.toLowerCase();
+    if(k==='w') tiltSelected('x',td); if(k==='s') tiltSelected('x',-td);
+    if(k==='a') tiltSelected('y',-td); if(k==='d') tiltSelected('y',td);
+  }
   if(e.key==='Delete'||e.key==='Backspace'){ removeSelected(); }
   if(e.key==='Escape'){ setSelected(null); }
 });
@@ -155,7 +182,7 @@ window.addEventListener('keydown',function(e){
 function placeNew(type,h,step){
   var grp=makePart(type,false); snowman.add(grp);
   applyPose(grp,h.point,h.normal,step);
-  var rec={id:nextId++,type:type,grp:grp,point:h.point.clone(),normal:h.normal.clone(),step:step,which:h.which};
+  var rec={id:nextId++,type:type,grp:grp,point:h.point.clone(),normal:h.normal.clone(),step:step,rx:0,ry:0,which:h.which};
   placed.push(rec); stock[type]--; refreshTray();
   pop(grp,1); puff(h.point,h.normal); bounceBody();
   setSelected(rec);
@@ -174,3 +201,33 @@ function puff(point,normal){
   }
 }
 
+
+
+/* ---------- X/Y/Z 회전 패널 ---------- */
+var poseDragging=false;
+function zDeg(p){ return wrap180(p.step*45); }
+function setPoseUi(id,v){
+  var el=document.getElementById(id), out=document.getElementById(id+'V');
+  el.step=snapOn?45:1; if(+el.value!==Math.round(v)) el.value=Math.round(v);
+  out.textContent=Math.round(v)+'\u00b0';
+}
+function syncPose(){
+  var p=selected; if(!p||poseDragging) return;
+  setPoseUi('poseX',p.rx||0); setPoseUi('poseY',p.ry||0); setPoseUi('poseZ',zDeg(p));
+}
+function onPoseInput(axis,val){
+  var p=selected; if(!p) return;
+  val=+val; if(snapOn) val=Math.round(val/45)*45;
+  if(axis==='x') p.rx=val; else if(axis==='y') p.ry=val; else { p.step=val/45; lastStep=p.step; }
+  repose(p);
+  var o=document.getElementById('pose'+axis.toUpperCase()+'V'); if(o) o.textContent=Math.round(val)+'\u00b0';
+}
+['x','y','z'].forEach(function(ax){
+  var el=document.getElementById('pose'+ax.toUpperCase());
+  el.addEventListener('pointerdown',function(){ poseDragging=true; });
+  el.addEventListener('input',function(){ onPoseInput(ax,el.value); });
+  el.addEventListener('change',function(){ poseDragging=false; syncPose(); });
+});
+window.addEventListener('pointerup',function(){ if(poseDragging){ poseDragging=false; syncPose(); } });
+document.getElementById('bStand').onclick=standSelected;
+document.getElementById('bTiltReset').onclick=resetTilt;

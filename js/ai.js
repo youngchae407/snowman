@@ -21,6 +21,13 @@ function shapeWords(p){
   else if(p.type==='tophat'||p.type==='star'||p.type==='heart'||p.type==='crescent'||p.type==='leaf'||p.type==='bow') out=(deg===0?'기본 방향(똑바로)':'기본 방향에서 반시계 '+deg+'° 회전');
   return out+(out&&!near&&['tophat','star','heart','crescent','leaf','bow'].indexOf(p.type)<0?suf:'');
 }
+function tiltWords(p){
+  var rx=Math.round(p.rx||0), ry=Math.round(p.ry||0);
+  if(!rx&&!ry) return '';
+  var t='몸에 납작하게 붙지 않고 기울어 있음 (앞뒤 '+rx+'°, 좌우 '+ry+'°)';
+  if(Math.abs(Math.abs(rx)-90)<=20||Math.abs(Math.abs(ry)-90)<=20) t+=' — 거의 세워져서 옆면이 보임';
+  return t;
+}
 function describeSnowman(){
   var out=[], n=bodyMeshes.length;
   out.push('눈덩이 '+n+'덩이를 아래에서 위로 쌓음. 크기(반지름): '+bodyMeshes.map(function(b){ return b.userData.r.toFixed(2); }).join(' → ')+' (머리 반지름 1.0 정도가 파츠 기준)');
@@ -28,7 +35,7 @@ function describeSnowman(){
   if(!placed.length) out.push('붙인 파츠: 없음');
   else {
     out.push('붙인 파츠 '+placed.length+'개 (기준: 보는 사람 기준 왼쪽/오른쪽, 머리 크기는 약 1.0):');
-    placed.forEach(function(p){ out.push('- '+PARTS[p.type].desc+' · '+whereWords(p)+(shapeWords(p)?' · '+shapeWords(p):'')); });
+    placed.forEach(function(p){ out.push('- '+PARTS[p.type].desc+' · '+whereWords(p)+(shapeWords(p)?' · '+shapeWords(p):'')+(tiltWords(p)?' · '+tiltWords(p):'')); });
   }
   return out.join('\n');
 }

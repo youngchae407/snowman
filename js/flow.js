@@ -86,6 +86,6 @@ $('bSubmit').onclick=submitOrder;
 $('bFix').onclick=fixBall; $('bDone').onclick=doneRolling;
 $('bRedo').onclick=startRoll;
 $('bDel').onclick=removeSelected;
-$('bSnap').onclick=function(){ snapOn=!snapOn; this.textContent='🧲 45° 맞춤: '+(snapOn?'켬':'끔'); if(snapOn&&selected){ selected.step=Math.round(selected.step)%8; applyPose(selected.grp,selected.point.clone().addScaledVector(selected.normal,.02),selected.normal,selected.step); selected.grp.scale.setScalar(1.06);} };
+$('bSnap').onclick=function(){ snapOn=!snapOn; this.textContent='🧲 45° 맞춤: '+(snapOn?'켬':'끔'); if(snapOn&&selected){ selected.step=Math.round(selected.step)%8; selected.rx=Math.round((selected.rx||0)/45)*45; selected.ry=Math.round((selected.ry||0)/45)*45; repose(selected); } syncPose(); };
 $('bClear').onclick=clearParts;
 

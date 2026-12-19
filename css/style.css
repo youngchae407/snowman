@@ -79,3 +79,12 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua','Apple SD Gothi
 .item svg{width:70px;height:56px;display:block;margin:0 auto 4px}
 .item .btn{font-size:14px;padding:6px 12px;margin-top:6px}
 .item.have{background:#eef9ee}
+
+#poseBox{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:6;display:none;width:210px;padding:12px 14px;font-size:13px;color:var(--ink2)}
+#poseBox .pt{font-size:15px;color:var(--ink);margin-bottom:4px}
+#poseBox label{display:block;margin:8px 0 0}
+#poseBox label b{float:right;font-weight:400;color:var(--ink)}
+#poseBox input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--accent);color-scheme:light}
+#poseBox .prow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#poseBox .small{margin-top:8px;font-size:11px}
+@media (max-width:700px){#poseBox{width:150px;right:6px;top:36%;padding:8px 10px;font-size:11px}}

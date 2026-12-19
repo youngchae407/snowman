@@ -30,6 +30,14 @@
       <div class="row"><button class="btn main" id="bBegin">☃ 눈사람 만들러 가기</button></div></div>
   </div>
 </div>
+<div id="poseBox" class="card">
+  <div class="pt">선택한 파츠 회전</div>
+  <label>X · 앞뒤로 기울이기 <b id="poseXV">0°</b><input type="range" id="poseX" min="-180" max="180" step="1" value="0"></label>
+  <label>Y · 좌우로 기울이기 <b id="poseYV">0°</b><input type="range" id="poseY" min="-180" max="180" step="1" value="0"></label>
+  <label>Z · 돌리기 <b id="poseZV">0°</b><input type="range" id="poseZ" min="-180" max="180" step="1" value="0"></label>
+  <div class="prow"><button class="mini" id="bStand">⬆ 세우기</button><button class="mini" id="bTiltReset">기울기 초기화</button></div>
+  <div class="small">키보드: Q/E 돌리기 · W/S 앞뒤 · A/D 좌우</div>
+</div>
 <div id="fade"></div>
 <div id="dragIcon"></div>
 <div id="rollBar">

@@ -20,16 +20,23 @@ function makePart(type, ghost){
   grp.userData.mat=mat;
   return grp;
 }
-function applyPose(grp, point, normal, step){
+var _upV=new THREE.Vector3(0,1,0);
+/* 몸통 표면 기준 좌표계: z=표면 법선(침이 들어가는 반대쪽), y=가능한 한 위쪽 */
+function baseQuat(normal){
   var z=normal.clone().normalize();
-  var up=new THREE.Vector3(0,1,0);
-  var y=up.clone().sub(z.clone().multiplyScalar(up.dot(z)));
+  var y=_upV.clone().sub(z.clone().multiplyScalar(_upV.dot(z)));
   if(y.lengthSq()<1e-4){ y=new THREE.Vector3(0,0,-1); y.sub(z.clone().multiplyScalar(y.dot(z))); }
   y.normalize();
   var x=new THREE.Vector3().crossVectors(y,z).normalize();
-  var q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
-  var qa=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1), step*PI/4);
-  grp.quaternion.copy(q).multiply(qa);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+}
+/* step = Z축(표면 법선) 회전, 45° 단위 / rx, ry = 파츠 자기 X, Y축 기울기, 도(°) 단위 */
+function applyPose(grp, point, normal, step, rx, ry){
+  var z=normal.clone().normalize(), D=PI/180;
+  var q=baseQuat(z);
+  q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),(step||0)*PI/4));
+  if(rx) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),rx*D));
+  if(ry) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry*D));
+  grp.quaternion.copy(q);
   grp.position.copy(point).addScaledVector(z,-.02);
 }
-
