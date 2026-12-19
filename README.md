@@ -33,6 +33,7 @@
 | `js/roll.js` | 눈 굴리기, 쌓기 |
 | `js/ai.js` | 눈사람 설명 생성, 사진 캡처, AI 평가(`judge`) |
 | `js/people.js` | 손님 캐릭터(달걀형 얼굴, 머리, 옷) 모델링 |
+| `js/people-glb.js` | 손님 GLB 모델(`assets/models/<key>.glb`)을 불러와 시트 비율로 손보고 걷기용 관절을 붙임. 없으면 people.js 캐릭터로 대체 |
 | `js/shop3d.js` | 가게 안 장면(카운터 시점), 걸어 들어오는 손님 |
 | `js/meta-ui.js` | 갤러리, 파츠 상점 |
 | `js/flow.js` | 게임 흐름(손님 순서, 정산) |
