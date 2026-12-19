@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua','Apple SD Gothi
 @keyframes bob{50%{transform:translateY(-6px)}}
 .shopBubble{margin-right:4vw;background:#fff;border-radius:26px;padding:16px 20px;max-width:430px;box-shadow:var(--shadow);position:relative;font-size:16px;line-height:1.55;margin-bottom:34px}
 .shopBubble:before{content:"";position:absolute;left:-12px;bottom:34px;border:10px solid transparent;border-right-color:#fff;border-left:0}
-.shopBubble b{font-size:20px}.shopBubble .row{margin-top:10px;display:flex;justify-content:flex-end}
+.shopBubble b{font-size:20px;display:block;line-height:1.3}.shopBubble .tag{display:block;width:fit-content;max-width:100%;margin:6px 0 10px;line-height:1.35}.shopBubble .row{margin-top:10px;display:flex;justify-content:flex-end}
 @media (max-width:700px){.shopBubble{max-width:58vw;margin-right:0;font-size:14px;padding:12px 14px}}
 #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity .45s}
 
