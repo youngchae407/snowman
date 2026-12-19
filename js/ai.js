@@ -46,6 +46,7 @@ function snapCanvas(px){
   renderer.render(scene,camera);
   var w=canvas.width,h=canvas.height,size=Math.min(w,h), c=document.createElement('canvas'); c.width=c.height=px;
   var g=c.getContext('2d'); g.fillStyle='#f2e4ee'; g.fillRect(0,0,px,px);
+  g.filter='saturate('+SCENE_SAT+')';
   g.drawImage(canvas,(w-size)/2,(h-size)/2,size,size,0,0,px,px);
   cam.az=saved.az; cam.pol=saved.pol; cam.rad=saved.rad; cam.target.copy(saved.t); updateCamera();
   return c;

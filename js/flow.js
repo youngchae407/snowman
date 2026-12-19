@@ -15,7 +15,7 @@ function showUi(){
   $('bPhoto').style.display = state.free ? '' : 'none';
   var hint=$('hint');
   if(m==='roll'){ hint.textContent='바닥을 끌어서 눈덩이를 굴려 키워요'; hint.style.display='block'; }
-  else if(m==='play'||m==='free'){ hint.textContent='파츠를 끌어 꽂고, 둘레의 주황 손잡이를 돌려 자유롭게 회전 · 빈 곳을 끌면 카메라 회전'; hint.style.display='block'; }
+  else if(m==='play'||m==='free'){ hint.textContent='파츠를 끌어 꽂고 · 점선 원 안을 끌면 위치 이동 · 오른쪽 패널로 회전 · 빈 곳을 끌면 카메라 회전'; hint.style.display='block'; }
   else hint.style.display='none';
 }
 function startRoll(){

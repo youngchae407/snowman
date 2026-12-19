@@ -20,4 +20,5 @@ function frame(){
   requestAnimationFrame(frame);
 }
 
+canvas.style.filter='saturate('+SCENE_SAT+')';
 loadSave(); shopGroup.visible=false; resetStock(); buildTray(); updateStat(); cam.target.set(0,3,0); cam.rad=17; resize(); frame();

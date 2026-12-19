@@ -63,32 +63,21 @@ function refreshTray(){
 var ptr = null;
 var dragIcon=document.getElementById('dragIcon');
 var lastStep = 0;
-var rotKnob=document.getElementById('rotKnob');
-rotKnob.addEventListener('pointerdown',function(e){ if(!selected) return; e.preventDefault(); e.stopPropagation(); ptr={kind:'rot'}; });
 function sc(v){ var q=v.clone().project(camera); return {x:(q.x+1)/2*window.innerWidth, y:(1-q.y)/2*window.innerHeight}; }
-function partAxisAngle(p){
-  var rq=baseQuat(p.normal).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),p.step*PI/4));
-  var a=sc(p.grp.position), d=new THREE.Vector3(1,0,0).applyQuaternion(rq).multiplyScalar(.5), b=sc(p.grp.position.clone().add(d));
-  return {c:a, ang:Math.atan2(b.y-a.y,b.x-a.x)};
-}
-function rotDrag(e){
-  var p=selected; if(!p) return;
-  var pa=partAxisAngle(p), aPtr=Math.atan2(e.clientY-pa.c.y,e.clientX-pa.c.x);
-  var delta=aPtr-pa.ang; while(delta>PI) delta-=TAU; while(delta<-PI) delta+=TAU;
-  var facing = p.normal.dot(camera.position.clone().sub(p.point))>0 ? 1 : -1;
-  var ns=p.step-facing*delta/(PI/4); if(snapOn) ns=Math.round(ns); ns=((ns%8)+8)%8;
-  if(Math.abs(ns-p.step)<1e-3) return;
-  p.step=ns; repose(p); lastStep=p.step;
-}
 var ringEl=document.getElementById('rotRing');
 function updateRing(){
   var box=document.getElementById('poseBox');
   var showBox=!!selected && decorating() && !(ptr&&ptr.kind==='new');
   box.style.display=showBox?'block':'none'; if(showBox) syncPose();
-  if(!selected || !decorating() || (ptr&&ptr.kind==='new')){ ringEl.style.display='none'; return; }
-  var pa=partAxisAngle(selected);
-  ringEl.style.display='block'; ringEl.style.left=pa.c.x+'px'; ringEl.style.top=pa.c.y+'px';
-  rotKnob.style.left=(60+60*Math.cos(pa.ang))+'px'; rotKnob.style.top=(60+60*Math.sin(pa.ang))+'px';
+  if(!showBox){ ringEl.style.display='none'; return; }
+  var c=sc(selected.grp.position);
+  ringEl.style.display='block'; ringEl.style.left=c.x+'px'; ringEl.style.top=c.y+'px';
+}
+/* 점선 원 안쪽(다른 파츠가 없는 곳)을 끌면 선택한 파츠의 위치가 옮겨져요 */
+function ringHit(e){
+  if(!selected || ringEl.style.display!=='block') return false;
+  var c=sc(selected.grp.position);
+  return Math.hypot(e.clientX-c.x,e.clientY-c.y)<=63;
 }
 var snapOn=false;
 function stepUnit(){ return snapOn?1:1/3; }
@@ -114,18 +103,20 @@ canvas.addEventListener('pointerdown',function(e){
   }
   if(!decorating()) return;
   var part=hitPart(e);
+  if(!part && ringHit(e)) part=selected;
   canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
   if(part){
     setSelected(part);
-    ptr={kind:'move',part:part,sx:e.clientX,sy:e.clientY,moved:false};
+    var pc=sc(part.grp.position);
+    ptr={kind:'move',part:part,sx:e.clientX,sy:e.clientY,moved:false,ox:pc.x-e.clientX,oy:pc.y-e.clientY};
+    canvas.style.cursor='grabbing';
   } else {
     ptr={kind:'orbit',lx:e.clientX,ly:e.clientY,sx:e.clientX,sy:e.clientY};
   }
 });
 window.addEventListener('pointermove',function(e){
   if(!ptr) return;
-  if(ptr.kind==='rot'){ rotDrag(e); }
-  else if(ptr.kind==='roll'){ var gp=groundPoint(e); if(gp) roll.target=gp; }
+  if(ptr.kind==='roll'){ var gp=groundPoint(e); if(gp) roll.target=gp; }
   else if(ptr.kind==='orbit'){
     cam.az -= (e.clientX-ptr.lx)*.006; cam.pol = clamp(cam.pol-(e.clientY-ptr.ly)*.005,.7,1.75);
     ptr.lx=e.clientX; ptr.ly=e.clientY; updateCamera();
@@ -137,10 +128,12 @@ window.addEventListener('pointermove',function(e){
   } else if(ptr.kind==='move'){
     if(!ptr.moved && Math.hypot(e.clientX-ptr.sx,e.clientY-ptr.sy)<5) return;
     ptr.moved=true;
-    var h2=hitBody(e); if(h2){ var p=ptr.part; p.point=h2.point; p.normal=h2.normal; p.which=h2.which; applyPose(p.grp,h2.point,h2.normal,p.step,p.rx||0,p.ry||0); p.grp.scale.setScalar(1.06); }
+    var h2=hitBody({clientX:e.clientX+ptr.ox,clientY:e.clientY+ptr.oy}); if(h2){ var p=ptr.part; p.point=h2.point; p.normal=h2.normal; p.which=h2.which; applyPose(p.grp,h2.point,h2.normal,p.step,p.rx||0,p.ry||0); p.grp.scale.setScalar(1.06); }
   }
 });
+canvas.addEventListener('pointermove',function(e){ if(!ptr) canvas.style.cursor=(decorating()&&ringHit(e))?'grab':''; });
 function endPointer(e){
+  canvas.style.cursor='';
   if(!ptr) return;
   if(ptr.kind==='roll'){ roll.active=false; roll.target=null; }
   else if(ptr.kind==='new'){
