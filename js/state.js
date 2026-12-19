@@ -14,7 +14,7 @@ function clearParts(){
   placed.forEach(function(p){ snowman.remove(p.grp); });
   placed = []; selected = null; resetStock(); refreshTray(); refreshTools();
 }
-function clearDecals(){ trailDecals.forEach(function(d){ scene.remove(d); }); trailDecals=[]; }
+function clearDecals(){ trailDecals.forEach(function(d){ scene.remove(d); d.material.dispose(); }); trailDecals=[]; }
 function resetSnowman(){
   clearParts();
   bodyMeshes.concat(rolledBalls).forEach(function(m){ snowman.remove(m); });

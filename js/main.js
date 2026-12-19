@@ -5,6 +5,7 @@ function frame(){
   var dt=Math.min(.05,clock.getDelta());
   if(state.mode==='title'){ cam.az+=dt*.08; updateCamera(); }
   if(state.mode==='roll') updateRoll(dt);
+  fadeDecals(dt);
   var i;
   for(i=anims.length-1;i>=0;i--){ var a=anims[i]; a.t+=dt; if(a.t<0) continue; var k=Math.min(1,a.t/a.dur); a.fn(k); if(k>=1) anims.splice(i,1); }
   for(i=puffs.length-1;i>=0;i--){

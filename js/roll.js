@@ -18,9 +18,18 @@ function updateRollUi(){
   $('bDone').disabled = !(n>=1 || r>=FIX_R);
   $('bDone').textContent = n>=1 ? '다 굴렸어요 · 쌓기 ('+n+(r>=FIX_R?'+1':'')+'덩이)' : '이 한 덩이로 쌓기';
 }
+var DECAL_LIFE=3.2, DECAL_OP=.6; /* 자국이 완전히 사라질 때까지 걸리는 시간(초), 처음 진하기 */
 function addDecal(x,z,r){
-  var d=new THREE.Mesh(decalGeo,decalMat); d.position.set(x,.03,z); d.scale.setScalar(r*.85);
-  scene.add(d); trailDecals.push(d); if(trailDecals.length>160){ scene.remove(trailDecals.shift()); }
+  var m=decalMat.clone(); m.opacity=DECAL_OP;
+  var d=new THREE.Mesh(decalGeo,m); d.position.set(x,.03,z); d.scale.setScalar(r*.85); d.userData.age=0;
+  scene.add(d); trailDecals.push(d); if(trailDecals.length>160){ var o=trailDecals.shift(); scene.remove(o); o.material.dispose(); }
+}
+function fadeDecals(dt){
+  for(var i=trailDecals.length-1;i>=0;i--){
+    var d=trailDecals[i]; d.userData.age+=dt; var t=d.userData.age/DECAL_LIFE;
+    if(t>=1){ scene.remove(d); d.material.dispose(); trailDecals.splice(i,1); continue; }
+    d.material.opacity=DECAL_OP*(1-t)*(1-t);
+  }
 }
 function updateRoll(dt){
   var b=roll.ball; if(!b||!roll.active||!roll.target) return;
