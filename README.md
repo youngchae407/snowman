@@ -18,5 +18,22 @@
 4. `main`은 항상 열어서 플레이되는 상태로 유지
 5. 같은 파일(`index.html`)을 동시에 고치면 충돌이 나기 쉬우니, 작업 전에 `git pull`하고 맡은 기능을 미리 나눠 두기
 
-## 구조 메모 (index.html 안의 큰 덩어리)
-- `PARTS` 파츠 정의, `CUSTOMERS` 손님과 사연, 눈 굴리기(`updateRoll`, `stackBalls`), 파츠 배치(`applyPose`), AI 평가(`judge`), 상점(`openShop`), 갤러리(`openGallery`)
+## 파일 구조
+| 파일 | 내용 |
+|---|---|
+| `index.html` | 화면(HTML)만. 스타일과 스크립트를 불러옴 |
+| `css/style.css` | 전체 스타일 |
+| `js/parts.js` | 파츠 정의(`PARTS`), 상점 파츠, 저장(localStorage) |
+| `js/customers.js` | 손님과 사연(`CUSTOMERS`) |
+| `js/scene.js` | three.js 장면, 땅, 나무, 눈, 눈덩이 재질 |
+| `js/parts3d.js` | 파츠 3D 모델 생성, 표면에 붙이는 자세 계산(`applyPose`) |
+| `js/state.js` | 게임 상태, 카메라, 레이캐스트 |
+| `js/interaction.js` | 선택, 트레이, 포인터 조작, 회전 손잡이, 연출 |
+| `js/roll.js` | 눈 굴리기, 쌓기 |
+| `js/ai.js` | 눈사람 설명 생성, 사진 캡처, AI 평가(`judge`) |
+| `js/shop3d.js` | 가게 안 장면, 걸어 들어오는 손님 |
+| `js/meta-ui.js` | 갤러리, 파츠 상점 |
+| `js/flow.js` | 게임 흐름(손님 순서, 정산) |
+| `js/main.js` | 메인 루프, 시작 |
+
+스크립트는 `index.html`의 `<script>` 순서대로 로드되고 전역 변수를 공유함. 순서를 바꾸지 말 것.
