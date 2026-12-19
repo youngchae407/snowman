@@ -11,11 +11,11 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setClearColor(0x000000, 0);
 
 var scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xf3d9dd, 38, 90);
+scene.fog = new THREE.Fog(0xf8bfc8, 38, 90);
 var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
 var cam = { az:0, pol:1.38, rad:17, target:new THREE.Vector3(0,4.9,0) };
 
-scene.add(new THREE.HemisphereLight(0xffe6d8, 0xb7c9f0, 0.72));
+var hemi = new THREE.HemisphereLight(0xffe6d8, 0xb7c9f0, 0.72); scene.add(hemi);
 var sun = new THREE.DirectionalLight(0xffd3a8, 1.35);
 sun.position.set(7,12,9); sun.castShadow = true;
 sun.shadow.mapSize.set(1024,1024);

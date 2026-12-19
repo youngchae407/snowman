@@ -4,7 +4,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);
-  background:linear-gradient(180deg,#ffd9c7 0%,#ffe7dd 28%,#f3dff2 55%,#d8e7ff 100%);}
+  background:linear-gradient(180deg,#ffb48a 0%,#ffc3a4 26%,#f4b3da 55%,#b4d0ff 100%);}
 body{word-break:keep-all;overflow-wrap:break-word}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -88,7 +88,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 #poseBox label b{float:right;font-weight:400;color:var(--ink)}
 #poseBox input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--accent);color-scheme:light}
 #poseBox .prow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-#poseBox .small{margin-top:8px;font-size:10.5px;white-space:nowrap;letter-spacing:-.2px}
+#poseBox .small{margin-top:8px;font-size:12px;white-space:nowrap;text-align:center;letter-spacing:0;overflow:hidden}
 @media (max-width:700px){#poseBox{width:150px;right:6px;top:36%;padding:8px 10px;font-size:11px}#poseBox .small{display:none}}
 
 /* 아이콘 (js/icons.js) */

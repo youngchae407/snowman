@@ -2,94 +2,105 @@
 /* ---------- 가게 안 ---------- */
 var SX=100, shopBuilt=false, shopGroup=new THREE.Group(); shopGroup.position.set(SX,0,0); scene.add(shopGroup);
 function box(w,h,d,x,y,z,col,rough){ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:rough==null?1:rough})); m.position.set(x,y,z); m.castShadow=false; m.receiveShadow=true; shopGroup.add(m); return m; }
+var DOOR_X=5.2, CZ=2.9;
+function skyTex(){
+  var c=document.createElement('canvas'); c.width=4; c.height=128; var g=c.getContext('2d'), gr=g.createLinearGradient(0,0,0,128);
+  gr.addColorStop(0,'#f0679a'); gr.addColorStop(.42,'#ff8e5e'); gr.addColorStop(.78,'#ffb864'); gr.addColorStop(1,'#ffe0a0');
+  g.fillStyle=gr; g.fillRect(0,0,4,128);
+  var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t;
+}
+function sm(c,rough){ return new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:rough==null?.9:rough}); }
+function cyl(rt,rb,h,x,y,z,col,seg){ var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12),sm(col)); m.position.set(x,y,z); m.receiveShadow=true; shopGroup.add(m); return m; }
+function ico(r,x,y,z,col,det){ var m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,det==null?1:det),sm(col)); m.position.set(x,y,z); shopGroup.add(m); return m; }
+function latheShape(pts,col,x,y,z,seg){ var m=new THREE.Mesh(new THREE.LatheGeometry(pts.map(function(p){ return new THREE.Vector2(p[0],p[1]); }),seg||14),new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:.6,side:THREE.DoubleSide})); m.position.set(x,y,z); shopGroup.add(m); return m; }
+function buildTable(x,z,cloth){
+  cyl(.18,.3,.12,x,.06,z,0x5a3a30,10); cyl(.1,.1,1.1,x,.65,z,0x6b4a3e,8);
+  cyl(.95,1.04,.5,x,1.25,z,cloth,16); cyl(1.0,1.0,.08,x,1.53,z,0xf6dcd0,16);
+  cyl(.05,.05,.3,x,1.74,z,0xfff0d0,8); ico(.09,x,1.95,z,0xffc060,1);
+  [[-1.5,.4],[1.5,.4]].forEach(function(d){ var cx=x+d[0], cz=z+d[1]; box(.7,.1,.7,cx,.95,cz,0x6b3f33); [[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].forEach(function(l){ box(.08,.95,.08,cx+l[0],.48,cz+l[1],0x5a3329); }); box(.7,.14,.08,cx,1.9,cz+(d[0]<0?-.3:-.3),0x6b3f33); box(.08,1.0,.08,cx-.3,1.45,cz-.3,0x5a3329); box(.08,1.0,.08,cx+.3,1.45,cz-.3,0x5a3329); box(.64,.1,.06,cx,1.65,cz-.3,0x6b3f33); });
+}
 function buildShop(){
   if(shopBuilt) return; shopBuilt=true;
-  box(16,.3,12,0,-.15,0,0xa87a55);                 // floor
-  box(16,8,.3,0,4,-6,0xe9a99a);                     // back wall
-  box(.3,8,12,-8,4,0,0xdf9a8c); box(.3,8,12,8,4,0,0xdf9a8c);
-  box(16,.3,12,0,8.1,0,0xd98e80);
-  for(var i=0;i<6;i++) box(.12,.02,12,-7+i*2.8,.02,0,0x8f6544);
-  // 창문 (밖의 노을과 눈)
-  var win=new THREE.Mesh(new THREE.PlaneGeometry(4.2,3.2),new THREE.MeshBasicMaterial({color:0xffd9c4})); win.position.set(-3.6,4.4,-5.82); shopGroup.add(win);
-  box(4.6,.2,.3,-3.6,6.1,-5.8,0x8a6a56); box(4.6,.2,.3,-3.6,2.7,-5.8,0x8a6a56); box(.2,3.6,.3,-5.9,4.4,-5.8,0x8a6a56); box(.2,3.6,.3,-1.3,4.4,-5.8,0x8a6a56); box(.15,3.2,.2,-3.6,4.4,-5.78,0x8a6a56);
-  // 출입문 (손님이 들어오는 곳)
-  var dw=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.3),new THREE.MeshBasicMaterial({color:0xfff0e2})); dw.position.set(DOOR_X,2.2,-5.82); shopGroup.add(dw);
-  box(.2,4.2,.3,DOOR_X-1,2.1,-5.8,0x8a6a56); box(.2,4.2,.3,DOOR_X+1,2.1,-5.8,0x8a6a56); box(2.2,.22,.3,DOOR_X,4.25,-5.8,0x8a6a56);
-  // 선반
-  box(3.4,.2,1,1.4,5,-5.4,0x8a6a56); box(3.4,.2,1,1.4,3.2,-5.4,0x8a6a56);
-  var cols=[0xe5484d,0x3fae7a,0xff8f2d,0x7f8cb0,0x2b2b36];
-  cols.forEach(function(c,i){ var j=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.55,8),new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.8})); j.position.set(.2+i*.62,i%2?5.38:3.58,-5.4); shopGroup.add(j); });
-  // 카운터 (내가 서 있는 쪽, 화면 아래)
-  box(15.6,1.5,1.8,0,.75,CZ,0x9b7352); box(15.9,.22,2.1,0,1.6,CZ,0xd9b48f);
-  box(1.2,.4,.9,-2.1,1.91,2.15,0x6f6a78); box(.9,.4,.08,-2.1,2.28,1.88,0x5a5663).rotation.x=-.3;       // 계산기
-  var jar=new THREE.Mesh(new THREE.CylinderGeometry(.34,.3,.6,8),new THREE.MeshStandardMaterial({color:0xcfe6e8,flatShading:true,roughness:.4,transparent:true,opacity:.85})); jar.position.set(-.95,1.9,2.15); shopGroup.add(jar);
-  var pot=new THREE.Mesh(new THREE.CylinderGeometry(.38,.3,.5,7),new THREE.MeshStandardMaterial({color:0x8d8a92,flatShading:true})); pot.position.set(1.55,1.85,2.15); shopGroup.add(pot);
-  var leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.36,0),new THREE.MeshStandardMaterial({color:0x6fbf73,flatShading:true})); leaf.position.set(1.55,2.35,2.15); leaf.scale.set(1,.8,1); shopGroup.add(leaf);
-  box(.9,1.2,.08,2.5,2.2,2.1,0xf3f1f4).rotation.x=-.12;                                                      // 주문 태블릿
-  // 눈사람 장식과 전등
-  var sb=new THREE.Mesh(ballGeo,bodyMat); sb.scale.setScalar(.7); sb.position.set(-6.4,.7,-3.2); shopGroup.add(sb);
-  var sb2=sb.clone(); sb2.scale.setScalar(.45); sb2.position.set(-6.4,1.75,-3.2); shopGroup.add(sb2);
-  var lamp=new THREE.PointLight(0xffc89a,1.1,26,1.6); lamp.position.set(0,6.5,0); shopGroup.add(lamp);
+  // 바닥: 나무 널
+  for(var i=0;i<20;i++) box(.78,.3,12,-7.6+i*.8,-.15,0,i%2?0xa87a55:0xb48762);
+  for(i=0;i<20;i++) box(.03,.02,12,-7.2+i*.8,.01,0,0x7f5a3c);
+  // 벽, 천장, 걸레받이, 허리 판넬
+  box(16,8,.3,0,4,-6,0xf2a193); box(.3,8,12,-8,4,0,0xe58f83); box(.3,8,12,8,4,0,0xe58f83); box(16,.3,12,0,8.1,0,0xd9857b);
+  box(16,2.5,.2,0,1.25,-5.8,0xc98a6a); box(.3,2.5,.2,0,1.25,-5.8,0xc98a6a); box(16,.16,.3,0,2.58,-5.78,0xe3b595); box(16,.22,.3,0,.11,-5.78,0x8a5a44);
+  for(i=0;i<16;i++){ if(Math.abs(-7.5+i-DOOR_X)>1.4) box(.9,2.0,.05,-7.5+i,1.3,-5.68,0xd9a384); }
+  box(.2,2.5,12,-7.8,1.25,0,0xc98a6a); box(.2,2.5,12,7.8,1.25,0,0xc98a6a);
+  for(i=0;i<5;i++){ box(.03,8,.3,-7+i*3.5,4,-5.98,0xe8978a); }
+  // 천장 들보
+  [-5,0,5].forEach(function(x){ box(.35,.35,12,x,7.82,0,0xb87558); });
+  // 창문: 노을빛 하늘 + 눈 쌓인 언덕, 커튼
+  var sky=new THREE.Mesh(new THREE.PlaneGeometry(4.2,3.2),new THREE.MeshBasicMaterial({map:skyTex()})); sky.position.set(-3.6,4.4,-5.82); shopGroup.add(sky);
+  var hill=ico(1.9,-4.6,2.6,-5.78,0xffe9f0,2); hill.scale.set(1.6,.45,.05); var hill2=ico(1.7,-2.4,2.55,-5.77,0xf8d6e6,2); hill2.scale.set(1.5,.4,.05);
+  box(4.8,.22,.34,-3.6,6.1,-5.78,0x8a5a44); box(4.8,.26,.5,-3.6,2.62,-5.7,0x8a5a44); box(.22,3.6,.34,-5.9,4.4,-5.78,0x8a5a44); box(.22,3.6,.34,-1.3,4.4,-5.78,0x8a5a44);
+  box(.14,3.2,.2,-3.6,4.4,-5.74,0x8a5a44); box(4.2,.12,.2,-3.6,4.4,-5.74,0x8a5a44);
+  box(5.2,.1,.1,-3.6,6.45,-5.6,0x6b4a3e);
+  [-1,1].forEach(function(d){ for(var k=0;k<4;k++){ box(.2,3.4-k*.03,.14,-3.6+d*(2.35-k*.2),4.55,-5.5+k*.02*0,k%2?0xd8506a:0xe5607a); } });
+  // 출입문 (아래는 나무문, 위는 노을이 보이는 유리)
+  var dsky=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.5),new THREE.MeshBasicMaterial({map:skyTex()})); dsky.position.set(DOOR_X,2.7,-5.62); shopGroup.add(dsky);
+  box(1.8,1.45,.1,DOOR_X,.73,-5.62,0xa8683a); box(1.3,.9,.05,DOOR_X,.8,-5.55,0xbd7c4c); box(.12,.1,.1,DOOR_X+.6,1.5,-5.5,0xf2c85a);
+  box(.24,4.3,.34,DOOR_X-1.02,2.15,-5.58,0x8a5a44); box(.24,4.3,.34,DOOR_X+1.02,2.15,-5.58,0x8a5a44); box(2.3,.26,.34,DOOR_X,4.3,-5.58,0x8a5a44);
+  box(1.8,.1,.16,DOOR_X,2.7,-5.56,0x8a5a44); box(.1,2.5,.16,DOOR_X,2.7,-5.56,0x8a5a44); box(1.8,.12,.16,DOOR_X,1.5,-5.56,0x8a5a44);
+  box(2.2,.04,1.1,DOOR_X,.03,-5.1,0xc03a4a);
+  var wreath=new THREE.Mesh(new THREE.TorusGeometry(.38,.12,6,16),sm(0x4a9a68)); wreath.position.set(DOOR_X-.45,3.3,-5.45); shopGroup.add(wreath);
+  box(.34,.2,.08,DOOR_X-.45,2.9,-5.43,0xe0485a); ico(.06,DOOR_X-.2,3.5,-5.41,0xe0485a,1); ico(.06,DOOR_X-.65,3.1,-5.41,0xe0485a,1);
+  // 선반과 병, 책, 컵
+  box(3.4,.18,1,1.4,5,-5.4,0x8a5a44); box(3.4,.18,1,1.4,3.2,-5.4,0x8a5a44); box(.12,.5,.7,-.1,4.7,-5.4,0x6b4a3e); box(.12,.5,.7,2.9,4.7,-5.4,0x6b4a3e);
+  [0xe5484d,0x3fae7a,0xff8f2d,0x7f8cb0,0xd8506a].forEach(function(c,i){ var y=i%2?5.37:3.57, x=.2+i*.62; latheShape([[.2,-.27],[.3,-.2],[.3,.15],[.18,.25],[.17,.34],[.001,.34]],c,x,y,-5.4,10); cyl(.19,.19,.08,x,y+.37,-5.4,0xf0e0c8,10); });
+  [0x9fd3e8,0xffd36a,0xd9a0e8].forEach(function(c,i){ box(.12,.45,.32,.2+i*.16,5.3,-5.55,c); });
+  cyl(.16,.13,.26,2.2,5.22,-5.2,0xfff0e0,10); cyl(.16,.13,.26,2.55,5.22,-5.2,0x9fd3e8,10);
+  // 벽시계
+  var cl=cyl(.62,.62,.12,-7.3,5.2,-3.2,0xf6e6d0,18); cl.rotation.z=PI/2; var cr=new THREE.Mesh(new THREE.TorusGeometry(.62,.07,6,18),sm(0x8a5a44)); cr.rotation.y=PI/2; cr.position.set(-7.24,5.2,-3.2); shopGroup.add(cr);
+  box(.05,.42,.05,-7.2,5.36,-3.2,0x3a2f33); box(.05,.05,.3,-7.2,5.2,-3.06,0x3a2f33);
+  // 가랜드(작은 전구)
+  for(i=0;i<22;i++){ var gx=-7.3+i*.7, gy=7.45-Math.sin(i/21*PI)*.55; ico(.11,gx,gy,-5.5,[0xff6a6a,0xffd36a,0x7fd69a,0x9fc8ff][i%4],1); }
+  // 테이블과 의자
+  buildTable(-5.4,-1.7,0xe86f6f); buildTable(5.8,-2.6,0xe8858a);
+  // 카운터 (내 앞)
+  box(15.6,1.5,1.8,0,.75,CZ,0x8a5f43); box(15.9,.22,2.1,0,1.6,CZ,0xdcb48e);
+  for(i=0;i<9;i++){ box(1.45,1.05,.05,-6.4+i*1.6,.78,CZ+.92,0xa4764f); box(1.3,.9,.04,-6.4+i*1.6,.78,CZ+.945,0x946a47); }
+  var edge=cyl(.11,.11,15.9,0,1.6,CZ+1.05,0xe6c19b,10); edge.rotation.z=PI/2;
+  box(15.7,.12,.2,0,.06,CZ+.95,0x6b4a3e);
+  var _n0=shopGroup.children.length;
+  // 계산기
+  box(1.3,.34,1.0,-2.15,1.9,2.15,0x6f6a78); var rk=box(1.2,.12,.8,-2.15,2.1,2.28,0x5a5663); rk.rotation.x=-.25;
+  for(var a=0;a<4;a++) for(var b=0;b<3;b++){ var key=box(.2,.06,.17,-2.55+a*.27,2.22+.01*b,2.4-b*.18+0,0xe9e4ee); key.rotation.x=-.25; }
+  var scr=box(.9,.5,.08,-2.15,2.55,1.82,0x57535f); scr.rotation.x=-.2; var dsp=box(.7,.3,.04,-2.15,2.56,1.87,0x8fe0b0); dsp.rotation.x=-.2;
+  box(.5,.3,.3,-1.6,2.12,1.78,0xf6f2ea);
+  // 유리병(동전과 지폐)
+  latheShape([[.001,0],[.32,0],[.35,.1],[.37,.6],[.3,.68],[.001,.68]],0xcfe6e8,-.95,1.72,2.15,12).material.transparent=true;
+  [[0,.08],[.04,.16],[-.05,.24],[.03,.32]].forEach(function(c,i){ cyl(.22,.22,.06,-.95+c[0],1.74+c[1]*1.1,2.15,0xf3c95a,10); });
+  var bill=box(.4,.04,.22,-.95,2.1,2.15,0x8fd0a0); bill.rotation.y=.5;
+  cyl(.3,.3,.06,-.95,2.43,2.15,0xe0485a,10);
+  // 화분
+  var pot=latheShape([[.001,0],[.26,0],[.38,.5],[.34,.5],[.001,.46]],0x8d8a92,1.55,1.7,2.15,10);
+  for(i=0;i<5;i++){ var lf=ico(.22,1.55+Math.cos(i*1.26)*.22,2.4+(i%2)*.12,2.15+Math.sin(i*1.26)*.22,0x6fbf73,1); lf.scale.set(.6,1.3,.6); lf.rotation.z=Math.cos(i*1.26)*.5; lf.rotation.x=Math.sin(i*1.26)*.5; }
+  ico(.28,1.55,2.55,2.15,0x7fcf85,1);
+  // 주문 태블릿과 받침
+  var tab=box(1.0,1.3,.08,2.5,2.35,2.1,0x4a4652); tab.rotation.x=-.16; var tsc=box(.88,1.16,.04,2.5,2.36,2.14,0xf6f2f8); tsc.rotation.x=-.16;
+  box(.5,.1,.5,2.5,1.75,2.2,0x4a4652);
+  // 종, 메뉴판
+  var bell=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8,0,TAU,0,PI/2),sm(0xf2c85a,.4)); bell.position.set(3.6,1.72,2.4); shopGroup.add(bell); cyl(.28,.28,.05,3.6,1.72,2.4,0xe0b23c,10); ico(.05,3.6,1.98,2.4,0xe0b23c,1);
+  cyl(.2,.17,.3,4.3,1.88,2.2,0xfff0e0,10); box(.5,.35,.04,4.9,1.85,2.3,0xfff0d0).rotation.x=-.3;
+  (function(){ var cg=new THREE.Group(), pv=new THREE.Vector3(0,1.7,2.15), list=shopGroup.children.slice(_n0); list.forEach(function(m){ m.position.sub(pv); cg.add(m); }); cg.position.copy(pv); cg.scale.setScalar(.78); shopGroup.add(cg); })();
+  // 눈사람 장식
+  var sb=new THREE.Mesh(ballGeo,bodyMat); sb.scale.setScalar(.7); sb.position.set(-6.5,.7,-3.6); shopGroup.add(sb);
+  var sb2=sb.clone(); sb2.scale.setScalar(.45); sb2.position.set(-6.5,1.75,-3.6); shopGroup.add(sb2);
+  ico(.04,-6.62,1.8,-3.18,0x2b2733,0); ico(.04,-6.38,1.8,-3.18,0x2b2733,0);
+  var nz=new THREE.Mesh(new THREE.ConeGeometry(.05,.22,6),sm(0xff8f2d)); nz.rotation.x=PI/2; nz.position.set(-6.5,1.72,-3.1); shopGroup.add(nz);
+  // 조명: 전구와 갓
+  [-4.5,0,4.5].forEach(function(x){ box(.04,1.4,.04,x,7.4,-1.2,0x5a4a44); latheShape([[.12,0],[.5,-.5],[.54,-.55],[.001,.01]].map(function(p){ return [p[0],p[1]]; }),0xe0485a,x,6.7,-1.2,14); ico(.2,x,6.55,-1.2,0xfff0c8,1).material=new THREE.MeshBasicMaterial({color:0xfff0c8}); });
+  var lamp=new THREE.PointLight(0xffc89a,1.1,26,1.6); lamp.position.set(0,6.2,0); shopGroup.add(lamp);
   var front=new THREE.PointLight(0xffe4cf,.6,22,1.4); front.position.set(.5,4.6,5.2); shopGroup.add(front);
-  var lamp2=new THREE.PointLight(0xffd9c4,.6,18,1.6); lamp2.position.set(-3.6,4.4,-3); shopGroup.add(lamp2);
-  [-3,3].forEach(function(x){ var b=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshBasicMaterial({color:0xfff0c8})); b.position.set(x,6.7,-1); shopGroup.add(b); box(.04,1.2,.04,x,7.3,-1,0x5a4a44); });
-}
-var DOOR_X=5.2, CZ=2.9;
-var PERSON={
- kid:    {s:.8, skin:0xf2c9a8, coat:0xee4f5a, trim:0xf6e6de, pants:0xd2cbe0, boot:0x6e6a82, cuff:0x8f8ba6, hat:'beanie', hc:0xee4f5a},
- grandma:{s:.95,skin:0xf1d0b6, coat:0xa98ae0, trim:0xe9def8, pants:0xe9e4ee, boot:0x6a5a86, cuff:0x8b7ba6, hat:'bun',    hc:0xe6e4ee},
- earmuff:{s:1.0,skin:0xd9a67f, coat:0x6f8cc4, trim:0xb7c4de, pants:0xdad7d0, boot:0x4a5266, cuff:0x6a7490, hat:'muff',   hc:0xff9a45, hair:0x2f2c3a},
- bear:   {s:.8, skin:0xeabd95, coat:0xb97a48, trim:0xe9cfb2, pants:0xd8d2c6, boot:0x6b4a36, cuff:0x8a6248, hat:'bear',   hc:0x8a5a3c},
- beret:  {s:1.0,skin:0xbf8560, coat:0x5c8fd8, trim:0xaec6e8, pants:0xe6e2da, boot:0x39486a, cuff:0x566a94, hat:'beret',  hc:0xd9506f, hair:0x2b2733},
- oldman: {s:.98,skin:0xc99872, coat:0x7a6fb0, trim:0xbfbbd8, pants:0xd5d2dc, boot:0x3f3a58, cuff:0x5c5880, hat:'stache', hc:0xf1f1f6}
-};
-var person=null;
-function lm(c){ return new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.9}); }
-function mesh(g,c,x,y,z){ var m=new THREE.Mesh(g,lm(c)); m.position.set(x,y,z); m.castShadow=true; return m; }
-/* 로우폴리 손님: 둥근 얼굴, 아래로 퍼지는 외투, 뾰족한 손, 목 긴 부츠. 얼굴은 눈과 코만. */
-function makePerson(key){
-  var cf=PERSON[key], g=new THREE.Group(), body=new THREE.Group(); g.add(body);
-  var legL=new THREE.Group(), legR=new THREE.Group(); legL.position.set(-.2,1.5,0); legR.position.set(.2,1.5,0);
-  [legL,legR].forEach(function(l){
-    l.add(mesh(new THREE.CylinderGeometry(.11,.1,.7,5),cf.pants,0,-.3,0));
-    l.add(mesh(new THREE.BoxGeometry(.4,.28,.4),cf.cuff,0,-.62,0));
-    l.add(mesh(new THREE.CylinderGeometry(.15,.14,.75,5),cf.boot,0,-1,0));
-    l.add(mesh(new THREE.BoxGeometry(.3,.14,.5),cf.boot,0,-1.43,.07));
-    g.add(l);
-  });
-  body.add(mesh(new THREE.CylinderGeometry(.5,.74,1.75,7),cf.coat,0,2.4,0));
-  body.add(mesh(new THREE.CylinderGeometry(.752,.76,.14,7),cf.trim,0,1.6,0));
-  body.add(mesh(new THREE.CylinderGeometry(.3,.4,.26,7),cf.trim,0,3.3,0));
-  var armL=new THREE.Group(), armR=new THREE.Group(); armL.position.set(-.52,3.15,0); armR.position.set(.52,3.15,0);
-  armL.rotation.z=-.3; armR.rotation.z=.3;
-  [armL,armR].forEach(function(a){
-    a.add(mesh(new THREE.CylinderGeometry(.14,.19,.95,6),cf.coat,0,-.47,0));
-    a.add(mesh(new THREE.BoxGeometry(.34,.24,.34),cf.trim,0,-1,0));
-    var hand=mesh(new THREE.ConeGeometry(.08,.38,4),cf.skin,0,-1.3,0); hand.rotation.x=PI; a.add(hand);
-    body.add(a);
-  });
-  var head=new THREE.Group(); head.position.set(0,3.82,0); body.add(head);
-  var sk=mesh(new THREE.IcosahedronGeometry(.5,1),cf.skin,0,0,0); sk.scale.set(1,1.04,.96); head.add(sk);
-  [-1,1].forEach(function(d){ var e=mesh(new THREE.IcosahedronGeometry(.12,0),cf.skin,d*.5,-.04,0); e.scale.set(.5,1,.8); head.add(e); });
-  // 이목구비: 눈 두 개와 코 하나. 모자·머리카락 아랫단(y≈.14)보다 확실히 아래에 둔다
-  [-.17,.17].forEach(function(x){ head.add(mesh(new THREE.IcosahedronGeometry(.055,0),0x2b2b36,x,-.03,.465)); });
-  var nose=mesh(new THREE.ConeGeometry(.06,.15,4),0xdf8d7c,0,-.13,.5); nose.rotation.x=PI/2; head.add(nose);
-  var h=cf.hat, c=cf.hc;
-  function cap(col,polar,r){ head.add(mesh(new THREE.SphereGeometry(r||.56,8,6,0,TAU,0,PI*polar),col,0,0,0)); }
-  if(h==='beanie'){ cap(c,.42); var rg=mesh(new THREE.TorusGeometry(.53,.075,5,9),0xf6e6de,0,.15,0); rg.rotation.x=PI/2; head.add(rg); head.add(mesh(new THREE.IcosahedronGeometry(.14,0),0xffffff,0,.6,0)); }
-  if(h==='bun'){ cap(c,.43); head.add(mesh(new THREE.IcosahedronGeometry(.2,0),c,0,.48,-.3)); var sc2=mesh(new THREE.TorusGeometry(.4,.1,5,10),0xffd2e2,0,3.3,0); sc2.rotation.x=PI/2; body.add(sc2); [-1,1].forEach(function(d){ head.add(mesh(new THREE.BoxGeometry(.12,.36,.3),c,d*.47,-.02,-.1)); }); }
-  if(h==='muff'){ cap(cf.hair,.43); var bd=mesh(new THREE.TorusGeometry(.6,.04,4,12,PI),0x3a3550,0,0,0); head.add(bd); [-1,1].forEach(function(d){ var e=mesh(new THREE.CylinderGeometry(.19,.19,.14,10),c,d*.58,0,0); e.rotation.z=PI/2; head.add(e); }); }
-  if(h==='bear'){ cap(c,.44); [-1,1].forEach(function(d){ head.add(mesh(new THREE.IcosahedronGeometry(.17,0),c,d*.38,.5,0)); head.add(mesh(new THREE.IcosahedronGeometry(.09,0),0xf3c9a5,d*.38,.5,.1)); }); }
-  if(h==='beret'){ cap(cf.hair,.43); [-1,1].forEach(function(d){ head.add(mesh(new THREE.BoxGeometry(.14,.55,.3),cf.hair,d*.49,-.17,-.06)); }); head.add(mesh(new THREE.BoxGeometry(.78,.55,.2),cf.hair,0,-.15,-.4)); var br=mesh(new THREE.CylinderGeometry(.5,.45,.16,10),c,.08,.5,0); br.rotation.z=-.25; head.add(br); head.add(mesh(new THREE.IcosahedronGeometry(.06,0),c,.05,.62,0)); }
-  if(h==='stache'){ cap(c,.4); [-1,1].forEach(function(d){ head.add(mesh(new THREE.IcosahedronGeometry(.13,0),c,d*.5,.04,0)); [-1,1].forEach(function(dd){ var m=mesh(new THREE.BoxGeometry(.24,.09,.1),c,d*.13,-.23,.48); m.rotation.z=d*-.25; head.add(m); }); }); }
-  g.scale.setScalar(cf.s);
-  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,body:body,head:head};
-  return g;
+  var lamp2=new THREE.PointLight(0xffb98a,.9,18,1.6); lamp2.position.set(-3.6,4.4,-3); shopGroup.add(lamp2);
 }
 function spawnPerson(c){
   if(person){ shopGroup.remove(person.grp); person=null; }
   var grp=makePerson(c.key);
-  var from=new THREE.Vector3(DOOR_X,0,-5.0), to=new THREE.Vector3(.3,0,.5);
+  var from=new THREE.Vector3(DOOR_X,0,-5.0), to=new THREE.Vector3(.2,0,.2);
   var d=to.clone().sub(from), face=Math.atan2(d.x,d.z);
   grp.position.copy(from); grp.rotation.y=face; shopGroup.add(grp);
   person={grp:grp,phase:0,walking:true,turn:0,cust:c,idle:0,from:from,to:to,len:d.length(),prog:0,face:face};
@@ -109,7 +120,7 @@ function updatePerson(dt){
     u.legL.rotation.x*=.8; u.legR.rotation.x*=.8; u.armL.rotation.x*=.8; u.armR.rotation.x*=.8; u.body.position.y*=.8;
     if(person.turn>=1){ g.rotation.y=0; onArrive(); }
   } else {
-    person.idle+=dt; u.body.position.y=Math.sin(person.idle*2.4)*.03; u.armR.rotation.z=.3+Math.sin(person.idle*2)*.04;
+    person.idle+=dt; u.body.position.y=Math.sin(person.idle*2.4)*.03; u.armR.rotation.z=u.az+Math.sin(person.idle*2)*.04;
   }
 }
 function onArrive(){
@@ -121,10 +132,10 @@ function onArrive(){
   $('bBegin').onclick=function(){ clearInterval(enterShop.t); $('shStory').textContent=txt; fadeThen(function(){ leaveShop(); }); };
 }
 function fadeThen(fn){ var f=$('fade'); f.style.opacity=1; setTimeout(function(){ fn(); requestAnimationFrame(function(){ f.style.opacity=0; }); },470); }
-function inShop(on){ shopGroup.visible=on; flakes.visible=!on; scene.fog.near=on?80:38; scene.fog.far=on?200:90; renderer.toneMappingExposure=on?.68:.92; }
+function inShop(on){ shopGroup.visible=on; flakes.visible=!on; scene.fog.near=on?80:38; scene.fog.far=on?200:90; renderer.toneMapping=on?THREE.LinearToneMapping:THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=on?.74:.92; sun.intensity=on?.45:1.35; hemi.intensity=on?.5:.72; rimLight.intensity=on?.2:.55; }
 function enterShop(c){
   buildShop(); inShop(true); setSelected(null); state.arrived=false;
-  cam.az=0; cam.pol=1.5; cam.rad=7.6; cam.target.set(SX,2.5,-1.6); updateCamera();
+  cam.az=0; cam.pol=1.294; cam.rad=6.6; cam.target.set(SX,2.6,.5); updateCamera();
   spawnPerson(c);
 }
 function leaveShop(){ if(person){ shopGroup.remove(person.grp); person=null; } inShop(false); $('shopUi').style.display='none'; startRoll(); }

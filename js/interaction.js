@@ -64,11 +64,20 @@ var ptr = null;
 var dragIcon=document.getElementById('dragIcon');
 var lastStep = 0;
 function sc(v){ var q=v.clone().project(camera); return {x:(q.x+1)/2*window.innerWidth, y:(1-q.y)/2*window.innerHeight}; }
+var hintEl=document.querySelector('#poseBox .small'), hintFit=false;
+/* 키보드 안내 문구: 패널 폭에 맞춰 한 줄로 꽉 차게 글자 크기를 맞춘다 */
+function fitHint(){
+  if(!hintEl||hintFit) return; var w=hintEl.clientWidth; if(!w) return;
+  hintEl.style.fontSize='20px'; hintEl.style.width='max-content';
+  var tw=hintEl.getBoundingClientRect().width; hintEl.style.width='';
+  hintEl.style.fontSize=(Math.floor(20*w/tw*.985*10)/10)+'px'; hintFit=true;
+}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ hintFit=false; });
 var ringEl=document.getElementById('rotRing');
 function updateRing(){
   var box=document.getElementById('poseBox');
   var showBox=!!selected && decorating() && !(ptr&&ptr.kind==='new');
-  box.style.display=showBox?'block':'none'; if(showBox) syncPose();
+  box.style.display=showBox?'block':'none'; if(showBox){ syncPose(); fitHint(); }
   if(!showBox){ ringEl.style.display='none'; return; }
   var c=sc(selected.grp.position);
   ringEl.style.display='block'; ringEl.style.left=c.x+'px'; ringEl.style.top=c.y+'px';
