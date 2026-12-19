@@ -15,7 +15,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 #cust{display:flex;gap:12px;align-items:center;max-width:min(560px,70vw)}
 .av{border-radius:50%;background:#fff4ea;display:grid;place-items:center;overflow:hidden;flex:none;position:relative}
 .av img{width:100%;height:100%;object-fit:cover}
-.av .mood{position:absolute;right:-2px;bottom:-2px;font-size:20px}
+.av .mood{position:absolute;right:2%;bottom:2%;width:32%;height:32%}
+.av .mood svg,.av .fb svg{width:100%;height:100%;display:block}
+.av .fb{display:block;width:100%;height:100%}
 #cust .av{width:60px;height:60px;font-size:36px}
 #cust .txt{font-size:14px;line-height:1.3;color:var(--ink2)}
 #cust .txt b{font-size:17px;color:var(--ink);display:block}
@@ -88,3 +90,15 @@ body{word-break:keep-all;overflow-wrap:break-word}
 #poseBox .prow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 #poseBox .small{margin-top:8px;font-size:10.5px;white-space:nowrap;letter-spacing:-.2px}
 @media (max-width:700px){#poseBox{width:150px;right:6px;top:36%;padding:8px 10px;font-size:11px}#poseBox .small{display:none}}
+
+/* 아이콘 (js/icons.js) */
+.ic{width:1.2em;height:1.2em;vertical-align:-.26em;display:inline-block;flex:none}
+.btn .ic,.mini .ic{margin-right:.3em}
+.btn .ic:only-child,.mini .ic:only-child,.gi .x .ic{margin:0}
+.gi .x .ic{width:14px;height:14px;vertical-align:0}
+.pill .ic{margin-right:.1em;vertical-align:-.28em}
+.sheet h2 .ic{vertical-align:-.2em;margin-right:.14em}
+.stars .st{width:1em;height:1em;margin:0 1px;vertical-align:-.12em}
+.gi .st{width:13px;height:13px;vertical-align:-.2em}
+.item .btn .ic{width:1.2em;height:1.2em;display:inline-block;margin:0 .3em 0 0;vertical-align:-.26em}
+.mini .ic:only-child{width:1.45em;height:1.45em;vertical-align:-.36em}

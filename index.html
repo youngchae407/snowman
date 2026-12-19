@@ -13,11 +13,11 @@
 <canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block"></canvas>
 
 <div class="hud" id="hud" style="display:none">
-  <div class="pill" id="stat">🪙 <span id="coins">0</span> · <span id="dayinfo">Day 1</span> <button class="mini" id="bShopH">🛒</button> <button class="mini" id="bGalH">🖼</button></div>
+  <div class="pill" id="stat"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg> <span id="coins">0</span> · <span id="dayinfo">Day 1</span> <button class="mini" id="bShopH" title="상점" aria-label="상점"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg></button> <button class="mini" id="bGalH" title="내 눈사람" aria-label="내 눈사람"><svg class="ic" aria-hidden="true"><use href="#i-gallery"/></svg></button></div>
   <div class="card" id="cust">
     <div class="av" id="custAv"></div>
     <div class="txt"><b id="custName"></b><span id="custReq"></span></div>
-    <button class="mini" id="bStory">📖 사연</button>
+    <button class="mini" id="bStory"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>사연</button>
   </div>
 </div>
 
@@ -27,7 +27,7 @@
   <div class="shopWrap">
     <div class="tag" id="shReq"></div>
     <div class="shopBubble"><b id="shName"></b><div id="shStory"></div>
-      <div class="row"><button class="btn main" id="bBegin">☃ 눈사람 만들러 가기</button></div></div>
+      <div class="row"><button class="btn main" id="bBegin"><svg class="ic" aria-hidden="true"><use href="#i-snowman"/></svg>눈사람 만들러 가기</button></div></div>
   </div>
 </div>
 <div id="poseBox" class="card">
@@ -35,7 +35,7 @@
   <label>X · 앞뒤로 기울이기 <b id="poseXV">0°</b><input type="range" id="poseX" min="-180" max="180" step="1" value="0"></label>
   <label>Y · 좌우로 기울이기 <b id="poseYV">0°</b><input type="range" id="poseY" min="-180" max="180" step="1" value="0"></label>
   <label>Z · 돌리기 <b id="poseZV">0°</b><input type="range" id="poseZ" min="-180" max="180" step="1" value="0"></label>
-  <div class="prow"><button class="mini" id="bStand">⬆ 세우기</button><button class="mini" id="bTiltReset">기울기 초기화</button></div>
+  <div class="prow"><button class="mini" id="bStand"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>세우기</button><button class="mini" id="bTiltReset">기울기 초기화</button></div>
   <div class="small">키보드: Q/E 돌리기 · W/S 앞뒤 · A/D 좌우</div>
 </div>
 <div id="fade"></div>
@@ -46,12 +46,12 @@
 </div>
 <div id="bottom">
   <div id="tools">
-    <button class="btn" id="bDel" disabled>🗑 빼기</button>
-    <button class="btn ghost" id="bSnap">🧲 45° 맞춤: 끔</button>
+    <button class="btn" id="bDel" disabled><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>빼기</button>
+    <button class="btn ghost" id="bSnap"><svg class="ic" aria-hidden="true"><use href="#i-magnet"/></svg>45° 맞춤: 끔</button>
     <button class="btn ghost" id="bClear">파츠 비우기</button>
-    <button class="btn ghost" id="bRedo">⛄ 눈 다시 굴리기</button>
-    <button class="btn main" id="bSubmit">🔔 완성!</button>
-    <button class="btn main" id="bPhoto">📸 사진 저장</button>
+    <button class="btn ghost" id="bRedo"><svg class="ic" aria-hidden="true"><use href="#i-roll"/></svg>눈 다시 굴리기</button>
+    <button class="btn main" id="bSubmit"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>완성!</button>
+    <button class="btn main" id="bPhoto"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>사진 저장</button>
     <button class="btn ghost" id="bMenu">메뉴</button>
   </div>
   <div id="tray"></div>
@@ -65,8 +65,8 @@
     <div class="row">
       <button class="btn main" id="bStart">오늘의 손님 맞기</button>
       <button class="btn" id="bFree">자유 모드</button>
-      <button class="btn" id="bShopT">🛒 상점</button>
-      <button class="btn" id="bGalT">🖼 내 눈사람</button>
+      <button class="btn" id="bShopT"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>상점</button>
+      <button class="btn" id="bGalT"><svg class="ic" aria-hidden="true"><use href="#i-gallery"/></svg>내 눈사람</button>
     </div>
     <p class="small" style="margin-top:14px">프로토타입 v0 · 이름과 화면은 작업 중이에요</p>
   </div>
@@ -82,7 +82,7 @@
 </div>
 <div class="overlay" id="ovShop">
   <div class="sheet" style="max-width:560px">
-    <h2>🛒 파츠 상점</h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>파츠 상점</h2>
     <p>코인으로 새 파츠를 사면 모든 눈사람에 쓸 수 있어요. <b id="shCoins"></b></p>
     <div id="shopGrid"></div>
     <div class="row" style="margin-top:14px"><button class="btn main" id="bShopClose">닫기</button></div>
@@ -90,7 +90,7 @@
 </div>
 <div class="overlay" id="ovGal">
   <div class="sheet" style="max-width:620px">
-    <h2>🖼 내가 만든 눈사람</h2>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-gallery"/></svg>내가 만든 눈사람</h2>
     <p id="galInfo"></p>
     <div id="galGrid"></div>
     <div class="row" style="margin-top:14px"><button class="btn main" id="bGalClose">닫기</button></div>
@@ -112,12 +112,13 @@
   <div class="sheet">
     <h2 id="dTitle">오늘 장사 끝!</h2>
     <p id="dText"></p>
-    <div class="row"><button class="btn main" id="bNextDay">다음 날</button><button class="btn" id="bShopD">🛒 상점</button><button class="btn" id="bGalD">🖼 내 눈사람</button><button class="btn" id="bToTitle">처음으로</button></div>
+    <div class="row"><button class="btn main" id="bNextDay">다음 날</button><button class="btn" id="bShopD"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>상점</button><button class="btn" id="bGalD"><svg class="ic" aria-hidden="true"><use href="#i-gallery"/></svg>내 눈사람</button><button class="btn" id="bToTitle">처음으로</button></div>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/parts.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/customers.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/parts3d.js"></script>

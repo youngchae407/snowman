@@ -15,8 +15,8 @@ function openGallery(){
   a.forEach(function(it){
     var d=document.createElement('div'); d.className='gi';
     var im=new Image(); im.src=it.img; d.appendChild(im);
-    var x=document.createElement('button'); x.className='x'; x.textContent='✕'; x.onclick=function(){ var all=loadGal(); var k=all.findIndex(function(v){ return v.t===it.t; }); if(k>=0){ all.splice(k,1); saveGal(all); } openGallery(); }; d.appendChild(x);
-    var c=document.createElement('div'); c.textContent=it.who+(it.stars>=0?'  '+'★'.repeat(it.stars)+'☆'.repeat(3-it.stars):''); d.appendChild(c);
+    var x=document.createElement('button'); x.className='x'; x.innerHTML=ic('close'); x.onclick=function(){ var all=loadGal(); var k=all.findIndex(function(v){ return v.t===it.t; }); if(k>=0){ all.splice(k,1); saveGal(all); } openGallery(); }; d.appendChild(x);
+    var c=document.createElement('div'); c.textContent=it.who; if(it.stars>=0) c.insertAdjacentHTML('beforeend','  '+starsHtml(it.stars)); d.appendChild(c);
     if(it.line){ var l=document.createElement('div'); l.textContent='“'+it.line+'”'; l.style.fontSize='12px'; d.appendChild(l); }
     g.appendChild(d);
   });
@@ -25,14 +25,14 @@ function openGallery(){
 
 /* ---------- 상점 ---------- */
 function openShop(){
-  $('shCoins').textContent='보유 코인 🪙 '+state.coins;
+  $('shCoins').innerHTML='보유 코인 '+ic('coin')+' '+state.coins;
   var g=$('shopGrid'); g.innerHTML='';
   SHOP_PARTS.forEach(function(t){
     var d=document.createElement('div'), has=!!owned[t]; d.className='item'+(has?' have':'');
     d.innerHTML=trayIconSvg(t)+'<div>'+PARTS[t].label+'</div>';
     var b=document.createElement('button'); b.className='btn'+(has?' ghost':' main');
     if(has){ b.textContent='보유 중'; b.disabled=true; }
-    else { b.textContent='🪙 '+PARTS[t].price; b.disabled=state.coins<PARTS[t].price; b.onclick=function(){ buyPart(t); }; }
+    else { b.innerHTML=ic('coin')+' '+PARTS[t].price; b.disabled=state.coins<PARTS[t].price; b.onclick=function(){ buyPart(t); }; }
     d.appendChild(b); g.appendChild(d);
   });
   show('ovShop',true);
